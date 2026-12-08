@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>今天吃什么 · 午饭老虎机</title>
+<style>
+  :root{
+    --gold:#f0c460;
+    --gold-2:#c9a24a;
+    --gold-3:#8a6a2c;
+    --gold-4:#6d4d18;
+    --wine:#6d1a29;
+    --ink:#f6ecd8;
+    --row-h:56px;
+    --lever-rest:26deg;
+    --lever-pulled:46deg;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(120% 90% at 50% 0%, #331320 0%, #1b0b11 45%, #100609 100%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    display:flex;align-items:center;justify-content:center;
+    padding:28px 118px 28px 20px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .stage{position:relative;width:100%;max-width:660px}
+
+  /* ============ 机身 ============ */
+  .machine{
+    position:relative;
+    border-radius:22px;
+    padding:20px 26px 22px;
+    background:linear-gradient(180deg,#7c2030 0%,#5e1624 24%,#4a1019 58%,#340a12 100%);
+    box-shadow:
+      inset 0 0 0 2px rgba(240,196,96,.42),
+      inset 0 0 0 9px rgba(0,0,0,.45),
+      inset 0 0 0 11px rgba(240,196,96,.22),
+      0 36px 70px rgba(0,0,0,.65),
+      0 2px 0 rgba(255,255,255,.06) inset;
+  }
+  .machine::after{ /* 机身玻璃反光 */
+    content:"";position:absolute;left:0;right:0;top:0;height:42%;border-radius:22px 22px 40% 40%;
+    background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0));pointer-events:none;
+  }
+  .rivet{
+    position:absolute;width:11px;height:11px;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#ffe9ae,#d9a94e 55%,#6d4d18);
+    box-shadow:0 1px 2px rgba(0,0,0,.7),inset 0 -1px 2px rgba(0,0,0,.4);
+  }
+  .rivet.tl{top:12px;left:12px} .rivet.tr{top:12px;right:12px}
+  .rivet.bl{bottom:12px;left:12px} .rivet.br{bottom:12px;right:12px}
+
+  /* ============ 顶部灯牌 ============ */
+  .marquee{
+    position:relative;margin:0 0 20px;padding:15px 16px 19px;border-radius:12px;text-align:center;
+    background:linear-gradient(180deg,#f9edc8 0%,#e6c47c 42%,#bb9145 56%,#8a6a2c 100%);
+    box-shadow:inset 0 0 0 2px var(--gold-4),inset 0 2px 0 rgba(255,255,255,.6),0 8px 18px rgba(0,0,0,.55);
+  }
+  .marquee h1{
+    color:#7a1524;font-size:clamp(20px,4.6vw,30px);font-weight:900;letter-spacing:6px;
+    text-shadow:0 1px 0 rgba(255,255,255,.45);
+  }
+  .marquee .sub{margin-top:4px;color:#6d4013;font-size:12px;letter-spacing:2px;font-weight:700}
+  .bulbs{
+    position:absolute;left:10px;right:10px;height:9px;
+    background-image:radial-gradient(circle,#fffae2 0 26%,#ffd06a 27% 52%,rgba(0,0,0,0) 53%);
+    background-size:20px 9px;background-repeat:repeat-x;
+    animation:bulb 1.1s ease-in-out infinite alternate;
+  }
+  .bulbs.top{top:5px} .bulbs.bottom{bottom:5px;background-position:10px 0}
+  @keyframes bulb{from{opacity:.4}to{opacity:1}}
+
+  /* ============ 卷轴窗 ============ */
+  .reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px 0 2px}
+  .slot{position:relative}
+  .reel{
+    position:relative;
+    height:calc(var(--row-h)*3);
+    border-radius:5px;overflow:hidden;background:#0d0a08;
+    border:3px solid var(--gold-2);
+    box-shadow:
+      inset 0 14px 18px rgba(0,0,0,.95),
+      inset 0 -14px 18px rgba(0,0,0,.95),
+      inset 0 0 0 1px var(--gold-4),
+      0 0 0 4px rgba(0,0,0,.35);
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 13%,#000 87%,transparent 100%);
+    mask-image:linear-gradient(180deg,transparent 0,#000 13%,#000 87%,transparent 100%);
+  }
+  .strip{will-change:transform}
+  .row{
+    height:var(--row-h);line-height:var(--row-h);
+    text-align:center;font-size:var(--row-fs,19px);font-weight:800;letter-spacing:var(--row-ls,2px);
+    color:#e8dcc6;white-space:nowrap;
+    background:linear-gradient(180deg,rgba(255,255,255,.05) 0%,rgba(0,0,0,.30) 55%,rgba(0,0,0,.55) 100%);
+    border-bottom:1px solid rgba(0,0,0,.6);
+    text-shadow:0 1px 2px #000;
+    transition:color .2s,text-shadow .2s;
+  }
+  .row.hit{color:#ffd77a;text-shadow:0 0 14px rgba(255,190,80,.6)}
+  .band{
+    position:absolute;left:0;right:0;top:0;height:var(--row-h);z-index:2;pointer-events:none;
+    background:linear-gradient(90deg,rgba(240,196,96,.05),rgba(240,196,96,.22),rgba(240,196,96,.05));
+    border-bottom:1px solid rgba(240,196,96,.45);
+    box-shadow:inset 0 0 20px rgba(240,196,96,.18);
+  }
+  .pointer{
+    position:absolute;left:50%;top:2px;z-index:3;transform:translateX(-50%);
+    width:0;height:0;
+    border-left:10px solid transparent;border-right:10px solid transparent;
+    border-top:13px solid var(--gold);
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.85));
+  }
+  .reel.landed .band{animation:bandFlash .45s ease-out}
+  @keyframes bandFlash{
+    0%{box-shadow:inset 0 0 20px rgba(240,196,96,.18)}
+    35%{box-shadow:inset 0 0 36px rgba(255,200,90,.9);background:linear-gradient(90deg,rgba(240,196,96,.12),rgba(240,196,96,.45),rgba(240,196,96,.12))}
+    100%{box-shadow:inset 0 0 20px rgba(240,196,96,.18)}
+  }
+
+  /* ============ 面板 ============ */
+  .panel{
+    margin-top:18px;padding:14px 18px;border-radius:14px;
+    display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;
+    background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.18));
+    box-shadow:inset 0 3px 8px rgba(0,0,0,.7),inset 0 0 0 2px rgba(240,196,96,.2);
+  }
+  #go{
+    width:84px;height:84px;border-radius:50%;cursor:pointer;
+    font-family:inherit;font-size:15px;font-weight:900;letter-spacing:2px;line-height:1.25;
+    color:#fff3d0;
+    background:radial-gradient(circle at 34% 28%,#ff9d8c 0%,#e8382f 30%,#a8121c 68%,#6d0912 100%);
+    border:3px solid var(--gold-2);
+    box-shadow:0 6px 0 #4d070d,0 12px 22px rgba(0,0,0,.55),
+               inset 0 -5px 10px rgba(0,0,0,.35),inset 0 4px 9px rgba(255,255,255,.26);
+    transition:transform .08s,box-shadow .08s,filter .2s;
+  }
+  #go:hover:not(:disabled){filter:brightness(1.08)}
+  #go:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #4d070d,0 6px 14px rgba(0,0,0,.5),inset 0 -5px 10px rgba(0,0,0,.35)}
+  #go:disabled{
+    background:radial-gradient(circle at 34% 28%,#b09a86 0%,#7d5f52 40%,#4a3a33 100%);
+    color:#d9cbb6;cursor:default;
+    box-shadow:0 6px 0 #2c2320,inset 0 -5px 10px rgba(0,0,0,.35);
+  }
+  .mid{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .lights{display:flex;gap:14px}
+  .lamp{
+    width:15px;height:15px;border-radius:50%;background:#3a1a12;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 0 0 2px rgba(0,0,0,.35);
+  }
+  .lamp.on{background:radial-gradient(circle at 34% 30%,#fff6c0,#ffb43c 52%,#d97706);
+    box-shadow:0 0 14px rgba(255,180,60,.9),inset 0 -2px 4px rgba(0,0,0,.4)}
+  .lamp.on{animation:blink .55s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+  .coin-slot{
+    width:70px;height:58px;border-radius:8px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:6px;
+    background:linear-gradient(180deg,#1c0e12,#0c0608);
+    box-shadow:inset 0 3px 9px #000,inset 0 0 0 2px rgba(217,169,78,.32);
+  }
+  .coin{width:28px;height:28px;border-radius:50%;
+    background:radial-gradient(circle at 34% 28%,#ffeaa8,#d9a94e 58%,#8a6a2c);
+    box-shadow:0 3px 7px rgba(0,0,0,.65),inset 0 -2px 4px rgba(0,0,0,.35)}
+  .slot-line{width:44px;height:5px;border-radius:3px;background:#000;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.12)}
+
+  /* ============ 中奖窗 ============ */
+  .result{
+    margin-top:14px;min-height:78px;padding:12px 14px;border-radius:12px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    background:linear-gradient(180deg,#0d0a08,#171109);
+    box-shadow:inset 0 4px 12px rgba(0,0,0,.95),inset 0 0 0 2px rgba(240,196,96,.28);
+  }
+  .cards{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+  .card{
+    display:flex;align-items:center;gap:8px;
+    padding:7px 14px;border-radius:9px;
+    background:linear-gradient(180deg,#3a2c12,#241c0c);
+    border:1px solid var(--gold-3);
+    box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(240,196,96,.3);
+    font-size:15px;font-weight:800;letter-spacing:1px;color:var(--gold);
+    animation:pop .38s cubic-bezier(.2,1.5,.4,1) both;
+  }
+  .card .no{font-size:10px;font-weight:900;color:#2a1f0c;background:var(--gold);border-radius:4px;padding:2px 5px;letter-spacing:0}
+  .card.solo{font-size:21px;padding:10px 22px}
+  @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.85)}to{opacity:1;transform:none}}
+  .note{font-size:12px;color:#8d7f68;letter-spacing:2px}
+  .tip{margin-top:12px;text-align:center;font-size:11.5px;color:#8a6f6f;letter-spacing:.5px}
+
+  /* ============ 拉杆 ============ */
+  .lever{
+    position:absolute;right:-112px;top:132px;width:120px;height:160px;
+    touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;
+  }
+  .lever-arm{
+    position:absolute;left:8.5px;bottom:16px;width:17px;height:122px;
+    transform-origin:50% 100%;
+    transform:rotate(var(--lever-rest));
+    transition:transform .5s cubic-bezier(.34,1.56,.64,1);
+    background:linear-gradient(90deg,#4a3510 0%,#e8d293 22%,#fff3cf 34%,#c9a24a 58%,#6d4d18 100%);
+    border-radius:9px 9px 3px 3px;
+    box-shadow:0 6px 14px rgba(0,0,0,.6),inset -2px 0 4px rgba(0,0,0,.3);
+  }
+  .lever-arm.drag{transition:none}
+  .lever-knob{
+    position:absolute;top:-20px;left:50%;transform:translateX(-50%);
+    width:36px;height:36px;border-radius:50%;
+    background:radial-gradient(circle at 34% 28%,#ffb0a0 0%,#e0342b 28%,#a5121c 62%,#5f0910 100%);
+    box-shadow:0 7px 16px rgba(0,0,0,.7),inset 0 -5px 9px rgba(0,0,0,.45),inset 0 4px 7px rgba(255,255,255,.32);
+  }
+  .lever-base{
+    position:absolute;bottom:0;left:-5px;
+    width:44px;height:30px;border-radius:10px;
+    background:linear-gradient(180deg,#f0d79a 0%,#c9a24a 40%,#7d5f26 100%);
+    box-shadow:0 6px 14px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 6px rgba(0,0,0,.35);
+  }
+  .lever-base::after{
+    content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;
+    border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe6,#c9a24a 55%,#5c4114);
+    box-shadow:0 1px 3px rgba(0,0,0,.6);
+  }
+  .lever-hint{
+    position:absolute;right:2px;bottom:34px;text-align:center;
+    font-size:12px;color:#e8b98a;letter-spacing:1px;line-height:1.45;
+    text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none;
+  }
+  .lever-hint b{display:block;font-size:17px;color:#ffd08a;line-height:1}
+  .lever.locked{opacity:.7;cursor:default}
+  .lever:not(.locked):hover .lever-knob{filter:brightness(1.14)}
+
+  @media (max-width:560px){
+    :root{--lever-rest:20deg;--lever-pulled:40deg}
+    body{padding:22px 78px 22px 8px}
+    .machine{padding:16px 10px 18px}
+    .reels{gap:6px}
+    .lever{right:-77px;top:120px;width:92px;height:116px}
+    .lever-arm{left:7.5px;bottom:14px;width:15px;height:88px}
+    .lever-knob{width:30px;height:30px;top:-17px}
+    .lever-base{left:5px;width:20px;height:20px;border-radius:50%;margin-left:-10px}
+    .lever-base::after{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}
+    .lever-hint{display:none}
+    .panel{gap:10px;padding:12px}
+    #go{width:72px;height:72px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <main class="machine">
+    <span class="rivet tl"></span><span class="rivet tr"></span>
+    <span class="rivet bl"></span><span class="rivet br"></span>
+
+    <header class="marquee">
+      <div class="bulbs top"></div>
+      <h1>今天吃什么</h1>
+      <p class="sub">午饭老虎机 · 拉杆或空格键都能转</p>
+      <div class="bulbs bottom"></div>
+    </header>
+
+    <div class="reels">
+      <div class="slot">
+        <div class="reel"><div class="strip"></div><div class="band"></div></div>
+        <div class="pointer"></div>
+      </div>
+      <div class="slot">
+        <div class="reel"><div class="strip"></div><div class="band"></div></div>
+        <div class="pointer"></div>
+      </div>
+      <div class="slot">
+        <div class="reel"><div class="strip"></div><div class="band"></div></div>
+        <div class="pointer"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <button id="go">开<br>始</button>
+      <div class="mid">
+        <div class="lights"><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i></div>
+        <div class="note">拖手柄 或 按按钮</div>
+      </div>
+      <div class="coin-slot"><div class="coin"></div><div class="slot-line"></div></div>
+    </div>
+
+    <section class="result" id="result">
+      <div class="note">拉下右侧手柄，摇出今天吃什么</div>
+    </section>
+
+    <p class="tip">要加新选项，改脚本顶部的 POOL 数组即可</p>
+  </main>
+
+  <!-- 拉杆 -->
+  <div class="lever" id="lever">
+    <div class="lever-arm" id="leverArm"><div class="lever-knob"></div></div>
+    <div class="lever-base"></div>
+    <div class="lever-hint"><b>↓</b>拉<br>动</div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   候选池：要补充新的午饭选项，直接往这个数组里加一项就行
+   例：'螺蛳粉',
+   ============================================================ */
+const POOL = [
+  '称重自选',
+  '重庆面',
+  '兰州面',
+  '山西面',
+  '麦当劳',
+  '新疆面',
+  '卤肉饭',
+  '辣椒炒肉盖饭',
+  '陕西面',
+];
+
+const REELS     = 3;          // 滚轮列数
+const ROW_H     = 56;         // 每行高度(px)，须与 CSS --row-h 一致
+const LOOPS     = 10;         // 每列重复填充的圈数（决定能滚多远）
+const MIN_TURNS = 3;          // 至少滚的圈数
+const SPIN_MS   = 2000;       // 单列滚动时长
+const STAGGER   = 140;        // 各列依次停止的间隔
+const EASE_IN   = 0.22;       // 加速段占比
+const EASE_LIN  = 0.30;       // 匀速段占比
+
+/* 拉杆：静止角 -> 拉到底的角度；拉够多少像素才算拉动（角度随屏宽自适应，见 CSS 变量） */
+const cssVal = n => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n));
+const LEVER_REST   = cssVal('--lever-rest');      // 静止（上翘）
+const LEVER_PULLED = cssVal('--lever-pulled');    // 拉到底（手柄甩到右下）
+const PULL_MAX     = 110;     // 拉满对应的拖动像素
+const PULL_TRIGGER = 55;      // 超过这个像素才算拉动
+
+const reelEls = Array.from(document.querySelectorAll('.reel'));
+const strips  = reelEls.map(el => el.querySelector('.strip'));
+const btn     = document.getElementById('go');
+const out     = document.getElementById('result');
+const lamps   = Array.from(document.querySelectorAll('.lamp'));
+const lever   = document.getElementById('lever');
+const arm     = document.getElementById('leverArm');
+
+// 填充滚轮内容：POOL 重复 LOOPS 遍
+const rows = [];
+for (let k = 0; k < LOOPS; k++) for (const name of POOL) rows.push(`<div class="row">${name}</div>`);
+strips.forEach(s => s.innerHTML = rows.join(''));
+
+const P = POOL.length;
+let spinning = false;
+let current  = reelEls.map(() => 0);   // 每列当前命中的池内索引
+
+// 按「最长选项」和当前卷轴宽度自动定字号，避免长名字（如 6 字的盖浇饭）撑破窗口
+function fitFont(){
+  const w = reelEls[0].clientWidth;                  // 已排除卷轴边框
+  const maxLen = Math.max(...POOL.map(s => [...s].length));
+  let ls = 2, fs = Math.min(19, (w - 4) / maxLen - ls);
+  if (fs < 15){ ls = 0; fs = Math.min(19, (w - 4) / maxLen); }   // 窄屏去掉字距
+  fs = Math.max(11, fs);
+  const root = document.documentElement.style;
+  root.setProperty('--row-fs', fs.toFixed(2) + 'px');
+  root.setProperty('--row-ls', ls + 'px');
+}
+fitFont();
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(fitFont, 150);
+});
+
+// 缓动：加速 -> 匀速 -> 减速停下
+function ease(t){
+  if (t < EASE_IN){ const u = t / EASE_IN; return 0.5 * EASE_IN * u * u; }
+  if (t < EASE_IN + EASE_LIN) return 0.5 * EASE_IN + (t - EASE_IN);
+  const u = (t - EASE_IN - EASE_LIN) / (1 - EASE_IN - EASE_LIN);
+  const done = 0.5 * EASE_IN + EASE_LIN;
+  return done + (1 - done) * (1 - Math.pow(1 - u, 3));
+}
+
+// 第 i 行对齐到窗口第一行（指针正下方）时的 translateY
+const yFor = i => -i * ROW_H;
+
+// 拉杆角度：animate=false 表示跟手拖动（无过渡），true 表示弹回（有回弹过渡）
+function setArm(angle, animate){
+  arm.classList.toggle('drag', !animate);
+  arm.style.transform = `rotate(${angle}deg)`;
+}
+
+function spin(){
+  if (spinning) return;
+  spinning = true;
+  btn.disabled = true;
+  btn.innerHTML = '转<br>动';
+  lever.classList.add('locked');
+  out.innerHTML = '<div class="note">摇一摇…</div>';
+  strips.forEach(s => s.querySelectorAll('.row.hit').forEach(r => r.classList.remove('hit')));
+  lamps.forEach((l, i) => { l.classList.add('on'); l.style.animationDelay = `${i * 0.18}s`; });
+
+  // 每列的目标：池内随机索引 + 起转索引
+  const reels = reelEls.map((el, i) => {
+    const from = Math.floor(Math.random() * P);                 // 起转位置（池内索引）
+    const target = Math.floor(Math.random() * P);                // 目标（池内索引）
+    const turns = MIN_TURNS + Math.floor(Math.random() * 3);      // 滚 3~5 圈
+    const minI = from + P * turns;                               // 全局行号下界
+    // 找到 >= minI 且池内索引 == target 的最小全局行号
+    let to = minI + ((target - (minI % P) + P) % P);
+    return {
+      el, strip: strips[i],
+      from: from + P * Math.floor(Math.random() * 2),            // 起转时已带一点位移
+      to,
+      delay: i * STAGGER,
+      dur: SPIN_MS + Math.random() * 260,
+      done: false
+    };
+  });
+
+  reels.forEach(r => { r.strip.style.transform = `translate3d(0,${yFor(r.from)}px,0)`; });
+
+  const t0 = performance.now();
+  (function tick(now){
+    let allDone = true;
+    for (const r of reels){
+      if (r.done) continue;
+      const t = (now - t0 - r.delay) / r.dur;
+      if (t < 0){ allDone = false; continue; }
+      if (t >= 1){
+        r.strip.style.transform = `translate3d(0,${yFor(r.to)}px,0)`;
+        r.done = true;
+        r.el.classList.add('landed');
+        setTimeout(() => r.el.classList.remove('landed'), 500);
+        const hitRow = r.strip.children[r.to];
+        if (hitRow) hitRow.classList.add('hit');
+        current[reels.indexOf(r)] = r.to % P;
+        continue;
+      }
+      allDone = false;
+      const i = r.from + (r.to - r.from) * ease(t);
+      r.strip.style.transform = `translate3d(0,${yFor(i)}px,0)`;
+    }
+    if (!allDone){ requestAnimationFrame(tick); return; }
+    finish();
+  })(t0);
+}
+
+function finish(){
+  spinning = false;
+  btn.disabled = false;
+  btn.innerHTML = '再<br>转';
+  lever.classList.remove('locked');
+  lamps.forEach(l => l.classList.remove('on'));
+
+  // 三列结果去重（保持出现顺序）
+  const names = [];
+  for (const idx of current) if (!names.includes(POOL[idx])) names.push(POOL[idx]);
+
+  const title = names.length === 1 ? '就 它 了' : names.length === 2 ? '二 选 一' : '随 便 挑';
+  const cards = names.map((n, i) =>
+    `<div class="card${names.length === 1 ? ' solo' : ''}" style="animation-delay:${i * 110}ms">
+       <span class="no">${i + 1}</span>${n}
+     </div>`).join('');
+
+  out.innerHTML = `<div class="cards">${cards}</div><div class="note">${title}</div>`;
+}
+
+/* ============ 拉杆交互 ============ */
+let dragging = false, pullStartY = 0, pullDy = 0;
+
+arm.addEventListener('pointerdown', e => {
+  if (spinning) return;
+  dragging = true;
+  pullStartY = e.clientY;
+  pullDy = 0;
+  arm.setPointerCapture(e.pointerId);
+  arm.classList.add('drag');
+  e.preventDefault();
+});
+
+arm.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  pullDy = Math.max(0, Math.min(e.clientY - pullStartY, PULL_MAX));   // 向下拖为正
+  const t = pullDy / PULL_MAX;
+  arm.style.transform = `rotate(${LEVER_REST + (LEVER_PULLED - LEVER_REST) * t}deg)`;
+});
+
+function releaseLever(){
+  if (!dragging) return;
+  dragging = false;
+  const pulled = pullDy >= PULL_TRIGGER;
+  setArm(LEVER_REST, true);                       // 弹回静止位
+  if (pulled && !spinning) spin();
+}
+arm.addEventListener('pointerup', releaseLever);
+arm.addEventListener('pointercancel', releaseLever);
+
+btn.addEventListener('click', spin);
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'Enter'){
+    if (document.activeElement === btn && e.code === 'Enter') return;  // 交给按钮自身
+    e.preventDefault();
+    if (!btn.disabled) spin();
+  }
+});
+</script>
+</body>
+</html>
